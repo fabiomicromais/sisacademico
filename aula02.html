@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang="pt-br"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Aula 02 — Matrículas e ForeignKey</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.65 Arial,sans-serif;background:#f4f6f4;color:#24332a}header{background:#205c35;color:white;padding:40px 6%;text-align:center}header h1{margin:0}nav{background:#163d24;padding:14px;text-align:center}nav a{color:white;margin:8px;text-decoration:none;display:inline-block}main{max-width:1050px;margin:30px auto;padding:24px;background:white;border-radius:10px}section{padding:15px 0;border-bottom:1px solid #ddd;scroll-margin-top:20px}h2,h3{color:#205c35}pre{background:#17251e;color:#e8f5e9;padding:20px;overflow:auto;border-radius:6px;line-height:1.5}button,.btn{background:#205c35;color:white;border:0;padding:10px 16px;border-radius:5px;cursor:pointer;text-decoration:none;display:inline-block}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:9px;text-align:left}th{background:#e5efe7}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}.card{border:1px solid #d4e1d6;padding:24px;border-radius:8px}footer{text-align:center;background:#205c35;color:white;padding:20px}.toc a{display:block;color:#205c35} @media(max-width:700px){main{margin:12px;padding:15px}}</style></head><body><header><h1>Aula 02 — Matrículas e ForeignKey</h1><p>IF Baiano — Sistema Acadêmico | Django, HTML, CSS e DTL</p></header><nav><a href="index.html">Início</a><a href="aula01.html">Aula 01 — Templates</a><a href="aula02.html">Aula 02 — Matrículas</a></nav><main><p>Esta aula complementa a aula de herança de templates. Utilizamos ForeignKey, e não herança de classes Python.</p><div class="toc"><h2>Conteúdo da aula</h2><a href="#s1">1. Model de alunos</a><a href="#s2">2. Criar a aplicação matrículas</a><a href="#s3">3. Model de matrículas</a><a href="#s4">4. Diagrama entidade-relacionamento</a><a href="#s5">5. Como os dados ficam no banco de dados</a><a href="#s6">6. Registrar a aplicação</a><a href="#s7">7. Criar a view de cadastro de matrícula</a><a href="#s8">8. Criar o template de cadastro</a><a href="#s9">9. Configurar as URLs</a><a href="#s10">10. Consultar os dados do aluno através da matrícula</a></div><section id="s1"><h2>1. Model de alunos</h2><p>alunos/models.py</p><button onclick="copiar(this)">Copiar código</button><pre><code>from django.db import models
+
+class Aluno(models.Model):
+    nome = models.CharField(max_length=100)
+    email = models.EmailField()
+
+    def __str__(self):
+        return self.nome</code></pre><p>O Django cria automaticamente o id. Preserve os demais campos do seu model existente.</p></section><section id="s2"><h2>2. Criar a aplicação matrículas</h2><button onclick="copiar(this)">Copiar código</button><pre><code>python manage.py startapp matriculas</code></pre><button onclick="copiar(this)">Copiar código</button><pre><code>projeto/
+├── manage.py
+├── projeto/
+├── alunos/
+├── professores/
+├── matriculas/
+│   ├── models.py
+│   ├── views.py
+│   └── urls.py
+└── templates/
+    ├── base.html
+    ├── index.html
+    ├── alunos/
+    ├── professores/
+    └── matriculas/</code></pre></section><section id="s3"><h2>3. Model de matrículas</h2><p>matriculas/models.py</p><button onclick="copiar(this)">Copiar código</button><pre><code>from django.db import models
+from alunos.models import Aluno
+
+class Matricula(models.Model):
+    aluno = models.ForeignKey(Aluno, on_delete=models.CASCADE)
+    numero = models.CharField(max_length=20, unique=True)
+    curso = models.CharField(max_length=100)
+    data_matricula = models.DateField(auto_now_add=True)
+    situacao = models.CharField(max_length=20)
+
+    def __str__(self):
+        return self.numero</code></pre><table><tr><th>Elemento</th><th>Significado</th></tr><tr><td>aluno</td><td>Atributo de relacionamento</td></tr><tr><td>ForeignKey</td><td>Chave estrangeira</td></tr><tr><td>Aluno</td><td>Classe referenciada</td></tr><tr><td>on_delete</td><td>Comportamento na exclusão</td></tr><tr><td>CASCADE</td><td>Exclui matrículas quando o aluno é excluído</td></tr><tr><td>aluno_id</td><td>Coluna criada automaticamente</td></tr></table></section><section id="s4"><h2>4. Diagrama entidade-relacionamento</h2><div class="cards"><div class="card"><h3>ALUNO (1)</h3>id (PK)<br>nome<br>email</div><div class="card"><h3>MATRICULA (N)</h3>id (PK)<br>aluno_id (FK)<br>numero<br>curso<br>data_matricula<br>situacao</div></div><p>ALUNO 1 ─── N MATRICULA. Um aluno pode possuir várias matrículas.</p></section><section id="s5"><h2>5. Como os dados ficam no banco de dados</h2><h3>alunos_aluno</h3><table><tr><th>id (PK)</th><th>nome</th><th>email</th></tr><tr><td>1</td><td>João Silva</td><td>joao@email.com</td></tr><tr><td>2</td><td>Maria Souza</td><td>maria@email.com</td></tr><tr><td>3</td><td>Pedro Santos</td><td>pedro@email.com</td></tr></table><h3>matriculas_matricula</h3><table><tr><th>id (PK)</th><th>aluno_id (FK)</th><th>numero</th><th>curso</th></tr><tr><td>1</td><td>1</td><td>2026001</td><td>Informática</td></tr><tr><td>2</td><td>2</td><td>2026002</td><td>Administração</td></tr><tr><td>3</td><td>1</td><td>2026003</td><td>Redes de Computadores</td></tr><tr><td>4</td><td>3</td><td>2026004</td><td>Informática</td></tr></table><p>João possui duas matrículas. Dados fictícios.</p></section><section id="s6"><h2>6. Registrar a aplicação</h2><p>Acrescente matriculas à lista INSTALLED_APPS existente em projeto/settings.py, preservando as aplicações do Django.</p><button onclick="copiar(this)">Copiar código</button><pre><code>INSTALLED_APPS = [
+    # Aplicações do Django já existentes
+    &#x27;alunos&#x27;,
+    &#x27;professores&#x27;,
+    &#x27;matriculas&#x27;,
+]</code></pre><button onclick="copiar(this)">Copiar código</button><pre><code>python manage.py makemigrations
+python manage.py migrate</code></pre></section><section id="s7"><h2>7. Criar a view de cadastro de matrícula</h2><p>matriculas/views.py</p><button onclick="copiar(this)">Copiar código</button><pre><code>from django.shortcuts import render, redirect
+from alunos.models import Aluno
+from .models import Matricula
+
+def cadastrar(request):
+    if request.method == &#x27;POST&#x27;:
+        aluno_id = request.POST[&#x27;aluno_id&#x27;]
+        numero = request.POST[&#x27;numero&#x27;]
+        curso = request.POST[&#x27;curso&#x27;]
+        situacao = request.POST[&#x27;situacao&#x27;]
+
+        matricula = Matricula(
+            aluno_id=aluno_id,
+            numero=numero,
+            curso=curso,
+            situacao=situacao
+        )
+        matricula.save()
+        return redirect(&#x27;cadastrar_matricula&#x27;)
+
+    alunos = Aluno.objects.all()
+    return render(request, &#x27;matriculas/cadastrar.html&#x27;, {&#x27;alunos&#x27;: alunos})</code></pre><p>Matricula(...) instancia e preenche o objeto; save() grava no banco. Em produção, valide os dados, a existência do aluno e a unicidade do número.</p></section><section id="s8"><h2>8. Criar o template de cadastro</h2><p>templates/matriculas/cadastrar.html</p><button onclick="copiar(this)">Copiar código</button><pre><code>{% extends &#x27;base.html&#x27; %}
+{% block titulo %}Cadastro de Matrícula{% endblock %}
+{% block conteudo %}
+&lt;h2&gt;Cadastrar Matrícula&lt;/h2&gt;
+&lt;form method=&quot;POST&quot;&gt;
+    {% csrf_token %}
+    &lt;label&gt;Aluno:&lt;/label&gt;
+    &lt;select name=&quot;aluno_id&quot; required&gt;
+        &lt;option value=&quot;&quot;&gt;Selecione um aluno&lt;/option&gt;
+        {% for aluno in alunos %}
+            &lt;option value=&quot;{{ aluno.id }}&quot;&gt;{{ aluno.nome }}&lt;/option&gt;
+        {% endfor %}
+    &lt;/select&gt;&lt;br&gt;&lt;br&gt;
+    &lt;label&gt;Número da matrícula:&lt;/label&gt;
+    &lt;input type=&quot;text&quot; name=&quot;numero&quot; required&gt;&lt;br&gt;&lt;br&gt;
+    &lt;label&gt;Curso:&lt;/label&gt;
+    &lt;input type=&quot;text&quot; name=&quot;curso&quot; required&gt;&lt;br&gt;&lt;br&gt;
+    &lt;label&gt;Situação:&lt;/label&gt;
+    &lt;select name=&quot;situacao&quot;&gt;
+        &lt;option value=&quot;Ativa&quot;&gt;Ativa&lt;/option&gt;
+        &lt;option value=&quot;Trancada&quot;&gt;Trancada&lt;/option&gt;
+        &lt;option value=&quot;Cancelada&quot;&gt;Cancelada&lt;/option&gt;
+    &lt;/select&gt;&lt;br&gt;&lt;br&gt;
+    &lt;button type=&quot;submit&quot;&gt;Matricular&lt;/button&gt;
+&lt;/form&gt;
+{% endblock %}</code></pre><div class="card"><h3>Simulação do formulário</h3><form onsubmit="event.preventDefault();document.getElementById('resultado').textContent=Array.from(new FormData(this)).map(([k,v])=>k+' = '+v).join('\n')"><label>Aluno: <select name="aluno_id"><option value="1">João Silva</option><option value="2">Maria Souza</option><option value="3">Pedro Santos</option></select></label><p>Número: <input name="numero" required></p><p>Curso: <input name="curso" required></p><p>Situação: <select name="situacao"><option>Ativa</option><option>Trancada</option><option>Cancelada</option></select></p><button>Simular matrícula</button></form><pre id="resultado">Dados enviados aparecerão aqui.</pre><p>Simulação didática: não grava dados no banco.</p></div></section><section id="s9"><h2>9. Configurar as URLs</h2><p>matriculas/urls.py</p><button onclick="copiar(this)">Copiar código</button><pre><code>from django.urls import path
+from . import views
+
+urlpatterns = [
+    path(&#x27;cadastrar/&#x27;, views.cadastrar, name=&#x27;cadastrar_matricula&#x27;),
+]</code></pre><p>Acrescente em projeto/urls.py (com include importado):</p><button onclick="copiar(this)">Copiar código</button><pre><code>path(&#x27;matriculas/&#x27;, include(&#x27;matriculas.urls&#x27;)),</code></pre><p>No menu base.html:</p><button onclick="copiar(this)">Copiar código</button><pre><code>&lt;a href=&quot;/matriculas/cadastrar/&quot;&gt;Matrículas&lt;/a&gt;</code></pre></section><section id="s10"><h2>10. Consultar os dados do aluno através da matrícula</h2><button onclick="copiar(this)">Copiar código</button><pre><code>from matriculas.models import Matricula
+
+matricula = Matricula.objects.get(id=1)
+print(matricula.numero)
+print(matricula.aluno_id)
+print(matricula.aluno.nome)
+print(matricula.aluno.email)</code></pre><h3>Resultado esperado</h3><button onclick="copiar(this)">Copiar código</button><pre><code>2026001
+1
+João Silva
+joao@email.com</code></pre><p>No template HTML, quando a view fornece matriculas:</p><button onclick="copiar(this)">Copiar código</button><pre><code>{% for matricula in matriculas %}
+    &lt;tr&gt;
+        &lt;td&gt;{{ matricula.numero }}&lt;/td&gt;
+        &lt;td&gt;{{ matricula.aluno.id }}&lt;/td&gt;
+        &lt;td&gt;{{ matricula.aluno.nome }}&lt;/td&gt;
+        &lt;td&gt;{{ matricula.aluno.email }}&lt;/td&gt;
+        &lt;td&gt;{{ matricula.curso }}&lt;/td&gt;
+    &lt;/tr&gt;
+{% endfor %}</code></pre></section></main><footer>IF Baiano — Material didático de Django</footer><script>async function copiar(b){try{await navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='Copiado!';setTimeout(()=>b.textContent='Copiar código',1500)}catch(e){b.textContent='Selecione o código para copiar'}}</script></body></html>

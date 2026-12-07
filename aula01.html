@@ -1,0 +1,120 @@
+<!DOCTYPE html><html lang="pt-br"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Aula 01 — Herança de Templates no Django</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.65 Arial,sans-serif;background:#f4f6f4;color:#24332a}header{background:#205c35;color:white;padding:40px 6%;text-align:center}header h1{margin:0}nav{background:#163d24;padding:14px;text-align:center}nav a{color:white;margin:8px;text-decoration:none;display:inline-block}main{max-width:1050px;margin:30px auto;padding:24px;background:white;border-radius:10px}section{padding:15px 0;border-bottom:1px solid #ddd;scroll-margin-top:20px}h2,h3{color:#205c35}pre{background:#17251e;color:#e8f5e9;padding:20px;overflow:auto;border-radius:6px;line-height:1.5}button,.btn{background:#205c35;color:white;border:0;padding:10px 16px;border-radius:5px;cursor:pointer;text-decoration:none;display:inline-block}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:9px;text-align:left}th{background:#e5efe7}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}.card{border:1px solid #d4e1d6;padding:24px;border-radius:8px}footer{text-align:center;background:#205c35;color:white;padding:20px}.toc a{display:block;color:#205c35} @media(max-width:700px){main{margin:12px;padding:15px}}</style></head><body><header><h1>Aula 01 — Herança de Templates no Django</h1><p>IF Baiano — Sistema Acadêmico | Django, HTML, CSS e DTL</p></header><nav><a href="index.html">Início</a><a href="aula01.html">Aula 01 — Templates</a><a href="aula02.html">Aula 02 — Matrículas</a></nav><main><p>O arquivo base.html compartilha cabeçalho, menu, rodapé e estilos entre as páginas.</p><div class="toc"><h2>Conteúdo da aula</h2><a href="#s1">1. Estrutura do projeto</a><a href="#s2">2. Criar o arquivo base.html</a><a href="#s3">3. Configurar o settings.py</a><a href="#s4">4. Criar a página inicial</a><a href="#s5">5. Criar a view da página inicial</a><a href="#s6">6. Cadastro de alunos</a><a href="#s7">7. Pesquisa de alunos</a><a href="#s8">8. Entendendo a herança de templates</a></div><section id="s1"><h2>1. Estrutura do projeto</h2><button onclick="copiar(this)">Copiar código</button><pre><code>projeto/
+├── manage.py
+├── projeto/
+│   ├── settings.py
+│   ├── urls.py
+│   └── views.py
+├── alunos/
+│   ├── models.py
+│   ├── views.py
+│   └── urls.py
+├── professores/
+│   ├── views.py
+│   └── urls.py
+└── templates/
+    ├── base.html
+    ├── index.html
+    ├── alunos/
+    │   ├── cadastrar.html
+    │   ├── pesquisar.html
+    │   └── editar.html
+    └── professores/
+        └── cadastrar.html</code></pre></section><section id="s2"><h2>2. Criar o arquivo base.html</h2><p>Local: templates/base.html</p><button onclick="copiar(this)">Copiar código</button><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;pt-br&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+    &lt;title&gt;{% block titulo %}Sistema Acadêmico{% endblock %}&lt;/title&gt;
+    &lt;style&gt;
+        body { font-family: Arial, sans-serif; margin: 0; background: #f4f4f4; }
+        header { background: #205c35; color: white; padding: 20px; text-align: center; }
+        nav { background: #163d24; padding: 15px; text-align: center; }
+        nav a { color: white; text-decoration: none; margin: 15px; }
+        nav a:hover { text-decoration: underline; }
+        main { background: white; margin: 30px auto; padding: 25px; width: 85%; min-height: 350px; border-radius: 8px; }
+        footer { background: #205c35; color: white; text-align: center; padding: 15px; }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;header&gt;&lt;h1&gt;Sistema Acadêmico&lt;/h1&gt;&lt;p&gt;Gerenciamento de Alunos e Professores&lt;/p&gt;&lt;/header&gt;
+    &lt;nav&gt;
+        &lt;a href=&quot;/&quot;&gt;Início&lt;/a&gt;
+        &lt;a href=&quot;/alunos/cadastrar/&quot;&gt;Cadastrar Aluno&lt;/a&gt;
+        &lt;a href=&quot;/alunos/pesquisar/&quot;&gt;Pesquisar Alunos&lt;/a&gt;
+        &lt;a href=&quot;/professores/cadastrar/&quot;&gt;Professores&lt;/a&gt;
+    &lt;/nav&gt;
+    &lt;main&gt;
+        {% block conteudo %}
+        &lt;h2&gt;Bem-vindo ao Sistema Acadêmico&lt;/h2&gt;
+        &lt;p&gt;Selecione uma opção no menu de navegação.&lt;/p&gt;
+        {% endblock %}
+    &lt;/main&gt;
+    &lt;footer&gt;&lt;p&gt;IF Baiano - Sistema Acadêmico&lt;/p&gt;&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre><h3>Visualização do layout</h3><div class="card"><header><h2 style="color:white">Sistema Acadêmico</h2></header><nav>Início | Alunos | Professores</nav><p>Bem-vindo ao Sistema Acadêmico</p><footer>IF Baiano</footer></div></section><section id="s3"><h2>3. Configurar o settings.py</h2><button onclick="copiar(this)">Copiar código</button><pre><code>TEMPLATES = [
+    {
+        &#x27;BACKEND&#x27;: &#x27;django.template.backends.django.DjangoTemplates&#x27;,
+        &#x27;DIRS&#x27;: [BASE_DIR / &#x27;templates&#x27;],
+        &#x27;APP_DIRS&#x27;: True,
+        &#x27;OPTIONS&#x27;: {
+            &#x27;context_processors&#x27;: [
+                &#x27;django.template.context_processors.request&#x27;,
+                &#x27;django.contrib.auth.context_processors.auth&#x27;,
+                &#x27;django.contrib.messages.context_processors.messages&#x27;,
+            ],
+        },
+    },
+]</code></pre></section><section id="s4"><h2>4. Criar a página inicial</h2><p>templates/index.html</p><button onclick="copiar(this)">Copiar código</button><pre><code>{% extends &#x27;base.html&#x27; %}
+{% block titulo %}Página Inicial{% endblock %}
+{% block conteudo %}
+    &lt;h2&gt;Bem-vindo ao Sistema Acadêmico&lt;/h2&gt;
+    &lt;p&gt;Selecione uma opção no menu de navegação.&lt;/p&gt;
+{% endblock %}</code></pre></section><section id="s5"><h2>5. Criar a view da página inicial</h2><p>projeto/views.py</p><button onclick="copiar(this)">Copiar código</button><pre><code>from django.shortcuts import render
+
+def index(request):
+    return render(request, &#x27;index.html&#x27;)</code></pre><p>projeto/urls.py</p><button onclick="copiar(this)">Copiar código</button><pre><code>from django.contrib import admin
+from django.urls import path, include
+from . import views
+
+urlpatterns = [
+    path(&#x27;admin/&#x27;, admin.site.urls),
+    path(&#x27;&#x27;, views.index, name=&#x27;index&#x27;),
+    path(&#x27;alunos/&#x27;, include(&#x27;alunos.urls&#x27;)),
+    path(&#x27;professores/&#x27;, include(&#x27;professores.urls&#x27;)),
+]</code></pre></section><section id="s6"><h2>6. Cadastro de alunos</h2><p>templates/alunos/cadastrar.html</p><button onclick="copiar(this)">Copiar código</button><pre><code>{% extends &#x27;base.html&#x27; %}
+{% block titulo %}Cadastro de Alunos{% endblock %}
+{% block conteudo %}
+&lt;h2&gt;Cadastrar Aluno&lt;/h2&gt;
+&lt;form method=&quot;POST&quot;&gt;
+    {% csrf_token %}
+    &lt;label&gt;Nome:&lt;/label&gt;
+    &lt;input type=&quot;text&quot; name=&quot;nome&quot; required&gt;&lt;br&gt;&lt;br&gt;
+    &lt;label&gt;Matrícula:&lt;/label&gt;
+    &lt;input type=&quot;text&quot; name=&quot;matricula&quot; required&gt;&lt;br&gt;&lt;br&gt;
+    &lt;label&gt;E-mail:&lt;/label&gt;
+    &lt;input type=&quot;email&quot; name=&quot;email&quot; required&gt;&lt;br&gt;&lt;br&gt;
+    &lt;button type=&quot;submit&quot;&gt;Cadastrar&lt;/button&gt;
+&lt;/form&gt;
+{% endblock %}</code></pre></section><section id="s7"><h2>7. Pesquisa de alunos</h2><p>templates/alunos/pesquisar.html</p><button onclick="copiar(this)">Copiar código</button><pre><code>{% extends &#x27;base.html&#x27; %}
+{% block titulo %}Pesquisar Alunos{% endblock %}
+{% block conteudo %}
+&lt;h2&gt;Pesquisar Alunos&lt;/h2&gt;
+&lt;form method=&quot;GET&quot;&gt;
+    &lt;input type=&quot;text&quot; name=&quot;nome&quot; placeholder=&quot;Digite o nome do aluno&quot;&gt;
+    &lt;button type=&quot;submit&quot;&gt;Pesquisar&lt;/button&gt;
+&lt;/form&gt;
+&lt;h3&gt;Resultado da pesquisa&lt;/h3&gt;
+&lt;table border=&quot;1&quot; cellpadding=&quot;10&quot;&gt;
+    &lt;tr&gt;&lt;th&gt;ID&lt;/th&gt;&lt;th&gt;Nome&lt;/th&gt;&lt;th&gt;Matrícula&lt;/th&gt;&lt;th&gt;E-mail&lt;/th&gt;&lt;/tr&gt;
+    {% for aluno in alunos %}
+    &lt;tr&gt;
+        &lt;td&gt;{{ aluno.id }}&lt;/td&gt;
+        &lt;td&gt;{{ aluno.nome }}&lt;/td&gt;
+        &lt;td&gt;{{ aluno.matricula }}&lt;/td&gt;
+        &lt;td&gt;{{ aluno.email }}&lt;/td&gt;
+    &lt;/tr&gt;
+    {% empty %}
+    &lt;tr&gt;&lt;td colspan=&quot;4&quot;&gt;Nenhum aluno encontrado.&lt;/td&gt;&lt;/tr&gt;
+    {% endfor %}
+&lt;/table&gt;
+{% endblock %}</code></pre></section><section id="s8"><h2>8. Entendendo a herança de templates</h2><div class="card">base.html — Cabeçalho, menu, CSS e rodapé<br>↓<br>index.html | cadastrar.html | pesquisar.html</div><p>Os templates filhos herdam a estrutura principal. Alterações no template principal são refletidas nas páginas filhas.</p><p><code>{% extends &#x27;base.html&#x27; %}</code> — Herda o template principal</p><p><code>{% block titulo %}</code> — Define o título</p><p><code>{% block conteudo %}</code> — Define o conteúdo</p><p><code>{% endblock %}</code> — Finaliza um bloco</p><p><code>{% csrf_token %}</code> — Protege contra CSRF</p><p><code>{% for aluno in alunos %}</code> — Percorre registros</p><p><code>{% empty %}</code> — Trata lista vazia</p><p><code>{{ aluno.nome }}</code> — Exibe variável</p><p>Os campos devem corresponder às models e views existentes. Tutorial estático, não um sistema Django executável.</p></section></main><footer>IF Baiano — Material didático de Django</footer><script>async function copiar(b){try{await navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='Copiado!';setTimeout(()=>b.textContent='Copiar código',1500)}catch(e){b.textContent='Selecione o código para copiar'}}</script></body></html>
