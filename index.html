@@ -51,12 +51,21 @@ from .models import Matricula
 
 def cadastrar(request):
     if request.method == &#x27;POST&#x27;:
-        Matricula.objects.create(
+       
             aluno_id=request.POST[&#x27;aluno_id&#x27;],
             numero=request.POST[&#x27;numero&#x27;],
             curso=request.POST[&#x27;curso&#x27;],
             situacao=request.POST[&#x27;situacao&#x27;]
-        )
+          
+            matricula = Matricula(
+                aluno_id=aluno_id,
+                numero=numero,
+                curso=curso,
+                situacao=situacao
+            )
+
+             matricula.save()
+    
         return redirect(&#x27;cadastrar_matricula&#x27;)
 
     alunos = Aluno.objects.all()
