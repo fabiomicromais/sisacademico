@@ -1,0 +1,134 @@
+<!DOCTYPE html><html lang="pt-br"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aula 00 — Introdução ao Django</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.65 Arial,sans-serif;background:#f4f6f4;color:#24332a}header,footer{background:#205c35;color:white;text-align:center;padding:24px}header h1{margin:0}nav{background:#163d24;padding:14px;text-align:center}nav a{color:white;margin:8px;display:inline-block}main{max-width:1050px;margin:24px auto;padding:0 16px}section,.indice{background:white;border:1px solid #dce5dd;border-radius:10px;padding:24px;margin-bottom:20px}h2{color:#205c35;margin-top:0}a{color:#205c35}.indice a{display:block;padding:3px}.indice{columns:2}.indice h2{column-span:all}.codigo{position:relative;background:#17251e;border-radius:8px;margin:14px 0;padding-top:36px}.codigo button{position:absolute;right:8px;top:7px;background:#e4f2e7;border:0;border-radius:5px;padding:5px 10px;cursor:pointer}pre{margin:0;padding:16px;overflow:auto;color:#e8f5e9;line-height:1.5;font-size:14px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #cddbd0;padding:10px;text-align:left}th{background:#205c35;color:white}.tables{display:flex;gap:20px}.diagram{display:grid;gap:8px;text-align:center;max-width:600px;margin:auto}.diagram b{background:#e8f2e9;border:1px solid #a7c7ae;padding:12px;border-radius:6px}.diagram div{display:flex;gap:10px;justify-content:center}.diagram div b{flex:1}@media(max-width:600px){.indice{columns:1}section{padding:15px}.tables{gap:8px}header h1{font-size:24px}}</style></head><body><header><h1>Aula 00 — Introdução ao Django</h1><p>IF Baiano — Sistema Acadêmico Escola | Linux</p></header><nav><a href="index.html">Início</a><a href="aula00.html">Aula inicial</a><a href="aula01.html">Herança de templates</a><a href="aula02.html">Matrículas</a></nav><main><div class="indice"><h2>Conteúdo da aula</h2><a href="#s1">1. Objetivos da aula</a><a href="#s2">2. Instalar os pacotes necessários</a><a href="#s3">3. Criar o diretório do projeto</a><a href="#s4">4. Criar o ambiente virtual</a><a href="#s5">5. Instalar o Django</a><a href="#s6">6. Criar o projeto Escola</a><a href="#s7">7. Executar o servidor</a><a href="#s8">8. Criar as aplicações</a><a href="#s9">9. Registrar as aplicações</a><a href="#s10">10. Criar a classe Aluno</a><a href="#s11">11. Criar a classe Professor</a><a href="#s12">12. Modelo do banco de dados</a><a href="#s13">13. Criar e aplicar as migrations</a><a href="#s14">14. Criar os templates de alunos</a><a href="#s15">15. Criar os templates de professores</a><a href="#s16">16. Configurar os templates</a><a href="#s17">17. Finalidade dos arquivos HTML</a><a href="#s18">18. Estrutura final do projeto</a><a href="#s19">19. Resumo dos comandos</a><a href="#s20">20. Resultado esperado</a></div><section id="s1"><h2>1. Objetivos da aula</h2><p>Criar o projeto escola no Linux, configurar o ambiente virtual, criar as aplicações alunos e professores, implementar as Models, gerar as tabelas SQLite e organizar os templates de cada aplicação.</p><p><strong>Ambiente:</strong> Ubuntu/Debian, usuário discente, Python 3.10 ou superior.</p></section><section id="s2"><h2>2. Instalar os pacotes necessários</h2><div class="codigo"><button onclick="copiar(this)">Copiar código</button><pre><code>sudo apt update
+sudo apt install python3 python3-pip python3-venv -y
+python3 --version</code></pre></div></section><section id="s3"><h2>3. Criar o diretório do projeto</h2><div class="codigo"><button onclick="copiar(this)">Copiar código</button><pre><code>cd /home/discente
+mkdir -p django
+cd django
+pwd</code></pre></div><p>Resultado esperado: <code>/home/discente/django</code>.</p></section><section id="s4"><h2>4. Criar o ambiente virtual</h2><div class="codigo"><button onclick="copiar(this)">Copiar código</button><pre><code>python3 -m venv venv
+source venv/bin/activate</code></pre></div><p>O ambiente virtual isola as dependências do projeto. O terminal deverá apresentar o prefixo (venv).</p></section><section id="s5"><h2>5. Instalar o Django</h2><div class="codigo"><button onclick="copiar(this)">Copiar código</button><pre><code>pip install &quot;Django&gt;=5.2,&lt;5.3&quot;
+django-admin --version</code></pre></div></section><section id="s6"><h2>6. Criar o projeto Escola</h2><div class="codigo"><button onclick="copiar(this)">Copiar código</button><pre><code>django-admin startproject escola .
+ls -l</code></pre></div><p>O ponto final indica que o projeto será criado no diretório atual.</p><div class="codigo"><button onclick="copiar(this)">Copiar código</button><pre><code>django/
+├── venv/
+├── manage.py
+└── escola/
+    ├── __init__.py
+    ├── settings.py
+    ├── urls.py
+    ├── asgi.py
+    └── wsgi.py</code></pre></div><p>manage.py executa comandos administrativos; settings.py contém as configurações; urls.py define as rotas; asgi.py e wsgi.py integram servidores web.</p></section><section id="s7"><h2>7. Executar o servidor</h2><div class="codigo"><button onclick="copiar(this)">Copiar código</button><pre><code>python manage.py runserver</code></pre></div><p>Acesse <a href="http://127.0.0.1:8000/">http://127.0.0.1:8000/</a> no navegador. A página padrão do Django confirma a instalação. Pressione Ctrl+C para interromper o servidor. Avisos sobre migrações pendentes serão resolvidos adiante.</p></section><section id="s8"><h2>8. Criar as aplicações</h2><div class="codigo"><button onclick="copiar(this)">Copiar código</button><pre><code>python manage.py startapp alunos
+python manage.py startapp professores</code></pre></div><div class="diagram"><b>Projeto escola</b><span>↓</span><div><b>Aplicação alunos</b><b>Aplicação professores</b></div></div><p>Cada aplicação representa um módulo independente do projeto.</p></section><section id="s9"><h2>9. Registrar as aplicações</h2><div class="codigo"><button onclick="copiar(this)">Copiar código</button><pre><code>nano escola/settings.py</code></pre></div><div class="codigo"><button onclick="copiar(this)">Copiar código</button><pre><code>INSTALLED_APPS = [
+    &#x27;django.contrib.admin&#x27;,
+    &#x27;django.contrib.auth&#x27;,
+    &#x27;django.contrib.contenttypes&#x27;,
+    &#x27;django.contrib.sessions&#x27;,
+    &#x27;django.contrib.messages&#x27;,
+    &#x27;django.contrib.staticfiles&#x27;,
+    &#x27;alunos&#x27;,
+    &#x27;professores&#x27;,
+]</code></pre></div><p>No Nano, salve com Ctrl+O, Enter e saia com Ctrl+X.</p></section><section id="s10"><h2>10. Criar a classe Aluno</h2><div class="codigo"><button onclick="copiar(this)">Copiar código</button><pre><code>nano alunos/models.py</code></pre></div><div class="codigo"><button onclick="copiar(this)">Copiar código</button><pre><code>from django.db import models
+
+class Aluno(models.Model):
+    nome = models.CharField(max_length=100)
+    idade = models.IntegerField()
+    email = models.EmailField()
+    telefone = models.CharField(max_length=20)
+    endereco = models.CharField(max_length=200)
+
+    def __str__(self):
+        return self.nome</code></pre></div><p>A classe herda de models.Model, que fornece métodos como save() e delete(). O método __str__ define a representação textual do objeto.</p></section><section id="s11"><h2>11. Criar a classe Professor</h2><div class="codigo"><button onclick="copiar(this)">Copiar código</button><pre><code>nano professores/models.py</code></pre></div><div class="codigo"><button onclick="copiar(this)">Copiar código</button><pre><code>from django.db import models
+
+class Professor(models.Model):
+    nome = models.CharField(max_length=100)
+    email = models.EmailField()
+    telefone = models.CharField(max_length=20)
+    formacao = models.CharField(max_length=100)
+    disciplina = models.CharField(max_length=100)
+
+    def __str__(self):
+        return self.nome</code></pre></div><p>CharField armazena texto, IntegerField armazena inteiros e EmailField representa endereços de e-mail. O campo id é criado automaticamente pelo Django.</p></section><section id="s12"><h2>12. Modelo do banco de dados</h2><div class="tables"><table><tr><th>ALUNO</th></tr><tr><td>id (PK)</td></tr><tr><td>nome</td></tr><tr><td>idade</td></tr><tr><td>email</td></tr><tr><td>telefone</td></tr><tr><td>endereco</td></tr></table><table><tr><th>PROFESSOR</th></tr><tr><td>id (PK)</td></tr><tr><td>nome</td></tr><tr><td>email</td></tr><tr><td>telefone</td></tr><tr><td>formacao</td></tr><tr><td>disciplina</td></tr></table></div><p>As tabelas são independentes nesta aula.</p></section><section id="s13"><h2>13. Criar e aplicar as migrations</h2><div class="codigo"><button onclick="copiar(this)">Copiar código</button><pre><code>python manage.py makemigrations
+python manage.py migrate
+python manage.py check</code></pre></div><div class="diagram"><b>models.py</b><span>↓ makemigrations</span><b>0001_initial.py</b><span>↓ migrate</span><b>db.sqlite3</b><div><b>alunos_aluno</b><b>professores_professor</b></div></div><p>makemigrations gera os arquivos de migração; migrate aplica as alterações no banco de dados.</p></section><section id="s14"><h2>14. Criar os templates de alunos</h2><div class="codigo"><button onclick="copiar(this)">Copiar código</button><pre><code>mkdir -p alunos/templates/alunos
+touch alunos/templates/alunos/cadastrar.html
+touch alunos/templates/alunos/pesquisar.html
+touch alunos/templates/alunos/excluir.html
+touch alunos/templates/alunos/listar.html</code></pre></div></section><section id="s15"><h2>15. Criar os templates de professores</h2><div class="codigo"><button onclick="copiar(this)">Copiar código</button><pre><code>mkdir -p professores/templates/professores
+touch professores/templates/professores/cadastrar.html
+touch professores/templates/professores/pesquisar.html
+touch professores/templates/professores/excluir.html
+touch professores/templates/professores/listar.html</code></pre></div></section><section id="s16"><h2>16. Configurar os templates</h2><p>Em escola/settings.py, confira a configuração padrão:</p><div class="codigo"><button onclick="copiar(this)">Copiar código</button><pre><code>TEMPLATES = [
+    {
+        &#x27;BACKEND&#x27;: &#x27;django.template.backends.django.DjangoTemplates&#x27;,
+        &#x27;DIRS&#x27;: [],
+        &#x27;APP_DIRS&#x27;: True,
+        &#x27;OPTIONS&#x27;: {
+            &#x27;context_processors&#x27;: [
+                &#x27;django.template.context_processors.request&#x27;,
+                &#x27;django.contrib.auth.context_processors.auth&#x27;,
+                &#x27;django.contrib.messages.context_processors.messages&#x27;,
+            ],
+        },
+    },
+]</code></pre></div><p>APP_DIRS permite localizar templates dentro das aplicações registradas. A subpasta com o nome da aplicação evita conflitos entre arquivos de mesmo nome.</p><div class="codigo"><button onclick="copiar(this)">Copiar código</button><pre><code>return render(request, &#x27;alunos/cadastrar.html&#x27;)
+# ou, na view de professores:
+return render(request, &#x27;professores/cadastrar.html&#x27;)</code></pre></div><p>Essas instruções são exemplos para as próximas aulas; as views ainda não serão implementadas.</p></section><section id="s17"><h2>17. Finalidade dos arquivos HTML</h2><table><tr><th>Arquivo</th><th>Finalidade</th></tr><tr><td>cadastrar.html</td><td>Formulário de cadastro</td></tr><tr><td>pesquisar.html</td><td>Pesquisa de registros</td></tr><tr><td>excluir.html</td><td>Confirmação de exclusão</td></tr><tr><td>listar.html</td><td>Listagem dos registros</td></tr></table><p>Os oito arquivos HTML permanecerão vazios nesta etapa.</p></section><section id="s18"><h2>18. Estrutura final do projeto</h2><div class="codigo"><button onclick="copiar(this)">Copiar código</button><pre><code>/home/discente/django/
+├── venv/
+├── manage.py
+├── db.sqlite3
+├── escola/
+│   ├── __init__.py
+│   ├── settings.py
+│   ├── urls.py
+│   ├── asgi.py
+│   └── wsgi.py
+├── alunos/
+│   ├── migrations/
+│   │   ├── __init__.py
+│   │   └── 0001_initial.py
+│   ├── templates/
+│   │   └── alunos/
+│   │       ├── cadastrar.html
+│   │       ├── pesquisar.html
+│   │       ├── excluir.html
+│   │       └── listar.html
+│   ├── __init__.py
+│   ├── admin.py
+│   ├── apps.py
+│   ├── models.py
+│   ├── tests.py
+│   └── views.py
+└── professores/
+    ├── migrations/
+    │   ├── __init__.py
+    │   └── 0001_initial.py
+    ├── templates/
+    │   └── professores/
+    │       ├── cadastrar.html
+    │       ├── pesquisar.html
+    │       ├── excluir.html
+    │       └── listar.html
+    ├── __init__.py
+    ├── admin.py
+    ├── apps.py
+    ├── models.py
+    ├── tests.py
+    └── views.py</code></pre></div><div class="codigo"><button onclick="copiar(this)">Copiar código</button><pre><code>sudo apt install tree -y
+tree -I &#x27;venv|__pycache__&#x27;</code></pre></div></section><section id="s19"><h2>19. Resumo dos comandos</h2><div class="codigo"><button onclick="copiar(this)">Copiar código</button><pre><code>sudo apt update
+sudo apt install python3 python3-pip python3-venv -y
+cd /home/discente
+mkdir -p django
+cd django
+python3 -m venv venv
+source venv/bin/activate
+pip install &quot;Django&gt;=5.2,&lt;5.3&quot;
+django-admin startproject escola .
+python manage.py startapp alunos
+python manage.py startapp professores
+nano escola/settings.py
+nano alunos/models.py
+nano professores/models.py
+python manage.py makemigrations
+python manage.py migrate
+mkdir -p alunos/templates/alunos professores/templates/professores
+touch alunos/templates/alunos/{cadastrar,pesquisar,excluir,listar}.html
+touch professores/templates/professores/{cadastrar,pesquisar,excluir,listar}.html
+python manage.py check
+python manage.py runserver</code></pre></div><p>Execute em Bash e preencha os arquivos Python conforme os passos anteriores. Não repita os comandos startproject e startapp em um projeto já criado.</p></section><section id="s20"><h2>20. Resultado esperado</h2><p>Projeto escola, duas aplicações registradas, duas Models, duas tabelas SQLite e oito templates vazios. Nesta aula não serão implementados CRUD, views ou URLs das aplicações. O campo disciplina é texto para simplificar a modelagem inicial.</p></section></main><footer>IF Baiano — Material didático de Django</footer><script>async function copiar(b){try{await navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent="Copiado!";setTimeout(()=>b.textContent="Copiar código",1500)}catch(e){b.textContent="Selecione o código para copiar"}}</script></body></html>
