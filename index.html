@@ -1,163 +1,126 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Herança de Templates no Django</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.6 Arial,sans-serif;background:#f4f4f4;color:#24312a}header,footer{background:#205c35;color:white;padding:24px;text-align:center}nav{background:#163d24;padding:15px;text-align:center}nav a{color:white;margin:8px;display:inline-block}main{max-width:1000px;margin:24px auto;padding:16px}section{background:white;border-radius:8px;padding:24px;margin-bottom:20px;scroll-margin-top:12px}h2{color:#205c35}pre{background:#17251d;color:#e6f5eb;padding:20px;border-radius:6px;overflow:auto;line-height:1.5}iframe{width:100%;height:620px;border:1px solid #ddd;border-radius:8px}table{border-collapse:collapse;width:100%;overflow-wrap:anywhere}td,th{border:1px solid #ddd;padding:10px;text-align:left}th,.parent{background:#205c35;color:white}.parent,.children div{text-align:center;padding:16px;border-radius:6px}.children{display:flex;gap:10px;flex-wrap:wrap}.children div{background:#e8f0e9;flex:1}.arrow{text-align:center;font-size:30px}button{cursor:pointer;padding:7px 12px;border:1px solid #ccc;border-radius:5px;background:white}button:hover{background:#e8f0e9}</style></head><body><header><h1>Herança de Templates no Django</h1><p>IF Baiano — Sistema Acadêmico | HTML, CSS e DTL sem Bootstrap</p></header><nav><a href="#s1">1. Estrutura do projeto</a><a href="#s2">2. Criar o arquivo base.html</a><a href="#s3">3. Configurar o settings.py</a><a href="#s4">4. Criar a página inicial</a><a href="#s5">5. Criar a view da página inicial</a><a href="#s6">6. Cadastro de alunos</a><a href="#s7">7. Pesquisa de alunos</a><a href="#s8">8. Entendendo a herança de templates</a></nav><main><p>O arquivo base.html funciona como template principal, compartilhando cabeçalho, menu, rodapé e estilos entre as páginas.</p><section id="s1"><h2>1. Estrutura do projeto</h2><pre><code>projeto/
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Relacionamentos no Django — Alunos e Matrículas</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.6 Arial,sans-serif;background:#f4f4f4;color:#24312a}header,footer{background:#205c35;color:white;padding:24px;text-align:center}nav{background:#163d24;padding:15px;text-align:center}nav a{color:white;margin:8px;display:inline-block}main{max-width:1000px;margin:24px auto;padding:16px}section{background:white;border-radius:8px;padding:24px;margin-bottom:20px;scroll-margin-top:12px}h2{color:#205c35}pre{background:#17251d;color:#e6f5eb;padding:20px;border-radius:6px;overflow:auto;line-height:1.5}iframe{width:100%;height:620px;border:1px solid #ddd;border-radius:8px}table{border-collapse:collapse;width:100%;overflow-wrap:anywhere}td,th{border:1px solid #ddd;padding:10px;text-align:left}th,.parent{background:#205c35;color:white}.parent,.children div{text-align:center;padding:16px;border-radius:6px}.children{display:flex;gap:10px;flex-wrap:wrap}.children div{background:#e8f0e9;flex:1}.arrow{text-align:center;font-size:30px}button{cursor:pointer;padding:7px 12px;border:1px solid #ccc;border-radius:5px;background:white}button:hover{background:#e8f0e9}</style></head><body><header><h1>Relacionamentos no Django — Alunos e Matrículas</h1><p>IF Baiano — Sistema Acadêmico | ForeignKey e relacionamento 1:N</p></header><nav><a href="#s1">1. Model de alunos</a><a href="#s2">2. Criar a aplicação matrículas</a><a href="#s3">3. Model de matrículas</a><a href="#s4">4. Diagrama entidade-relacionamento</a><a href="#s5">5. Como os dados ficam no banco de dados</a><a href="#s6">6. Registrar a aplicação</a><a href="#s7">7. Criar a view de cadastro de matrícula</a><a href="#s8">8. Criar o template de cadastro</a><a href="#s9">9. Configurar as URLs</a><a href="#s10">10. Consultar os dados do aluno através da matrícula</a></nav><main><p>Esta aula complementa a aula de herança de templates. Para relacionar Matricula com Aluno, utilizamos uma chave estrangeira (ForeignKey), e não herança de classes Python.</p><section id="s1"><h2>1. Model de alunos</h2><p>Arquivo: <code>alunos/models.py</code></p><pre><code>from django.db import models
+
+class Aluno(models.Model):
+    nome = models.CharField(max_length=100)
+    email = models.EmailField()
+
+    def __str__(self):
+        return self.nome</code></pre><p>O Django cria automaticamente o campo id como chave primária. Se seu model já possui outros campos, preserve-os.</p></section><section id="s2"><h2>2. Criar a aplicação matrículas</h2><pre><code>python manage.py startapp matriculas</code></pre><pre><code>projeto/
 ├── manage.py
 ├── projeto/
-│   ├── settings.py
-│   ├── urls.py
-│   └── views.py
 ├── alunos/
 │   ├── models.py
 │   ├── views.py
 │   └── urls.py
 ├── professores/
+│   ├── models.py
+│   ├── views.py
+│   └── urls.py
+├── matriculas/
+│   ├── models.py
 │   ├── views.py
 │   └── urls.py
 └── templates/
     ├── base.html
     ├── index.html
     ├── alunos/
-    │   ├── cadastrar.html
-    │   ├── pesquisar.html
-    │   └── editar.html
-    └── professores/
-        └── cadastrar.html</code></pre></section><section id="s2"><h2>2. Criar o arquivo base.html</h2><p>Local: templates/base.html</p><pre><code>&lt;!DOCTYPE html&gt;
-&lt;html lang=&quot;pt-br&quot;&gt;
-&lt;head&gt;
-    &lt;meta charset=&quot;UTF-8&quot;&gt;
-    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
-    &lt;title&gt;{% block titulo %}Sistema Acadêmico{% endblock %}&lt;/title&gt;
-    &lt;style&gt;
-        body { font-family: Arial, sans-serif; margin: 0; background-color: #f4f4f4; }
-        header { background-color: #205c35; color: white; padding: 20px; text-align: center; }
-        nav { background-color: #163d24; padding: 15px; text-align: center; }
-        nav a { color: white; text-decoration: none; margin: 15px; }
-        nav a:hover { text-decoration: underline; }
-        main { background-color: white; margin: 30px auto; padding: 25px; width: 85%; min-height: 350px; border-radius: 8px; }
-        footer { background-color: #205c35; color: white; text-align: center; padding: 15px; }
-    &lt;/style&gt;
-&lt;/head&gt;
-&lt;body&gt;
-    &lt;header&gt;
-        &lt;h1&gt;Sistema Acadêmico&lt;/h1&gt;
-        &lt;p&gt;Gerenciamento de Alunos e Professores&lt;/p&gt;
-    &lt;/header&gt;
-    &lt;nav&gt;
-        &lt;a href=&quot;/&quot;&gt;Início&lt;/a&gt;
-        &lt;a href=&quot;/alunos/cadastrar/&quot;&gt;Cadastrar Aluno&lt;/a&gt;
-        &lt;a href=&quot;/alunos/pesquisar/&quot;&gt;Pesquisar Alunos&lt;/a&gt;
-        &lt;a href=&quot;/professores/cadastrar/&quot;&gt;Professores&lt;/a&gt;
-    &lt;/nav&gt;
-    &lt;main&gt;
-        {% block conteudo %}
-        &lt;h2&gt;Bem-vindo ao Sistema Acadêmico&lt;/h2&gt;
-        &lt;p&gt;Selecione uma opção no menu de navegação.&lt;/p&gt;
-        {% endblock %}
-    &lt;/main&gt;
-    &lt;footer&gt;
-        &lt;p&gt;IF Baiano - Sistema Acadêmico&lt;/p&gt;
-    &lt;/footer&gt;
-&lt;/body&gt;
-&lt;/html&gt;</code></pre><h3>Visualização do layout</h3><iframe title="Exemplo do sistema acadêmico" sandbox srcdoc="&lt;!DOCTYPE html&gt;
-&lt;html lang=&quot;pt-br&quot;&gt;
-&lt;head&gt;
-    &lt;meta charset=&quot;UTF-8&quot;&gt;
-    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
-    &lt;title&gt;Sistema Acadêmico&lt;/title&gt;
-    &lt;style&gt;
-        body { font-family: Arial, sans-serif; margin: 0; background-color: #f4f4f4; }
-        header { background-color: #205c35; color: white; padding: 20px; text-align: center; }
-        nav { background-color: #163d24; padding: 15px; text-align: center; }
-        nav a { color: white; text-decoration: none; margin: 15px; }
-        nav a:hover { text-decoration: underline; }
-        main { background-color: white; margin: 30px auto; padding: 25px; width: 85%; min-height: 350px; border-radius: 8px; }
-        footer { background-color: #205c35; color: white; text-align: center; padding: 15px; }
-    &lt;/style&gt;
-&lt;/head&gt;
-&lt;body&gt;
-    &lt;header&gt;
-        &lt;h1&gt;Sistema Acadêmico&lt;/h1&gt;
-        &lt;p&gt;Gerenciamento de Alunos e Professores&lt;/p&gt;
-    &lt;/header&gt;
-    &lt;nav&gt;
-        &lt;a href=&quot;/&quot;&gt;Início&lt;/a&gt;
-        &lt;a href=&quot;/alunos/cadastrar/&quot;&gt;Cadastrar Aluno&lt;/a&gt;
-        &lt;a href=&quot;/alunos/pesquisar/&quot;&gt;Pesquisar Alunos&lt;/a&gt;
-        &lt;a href=&quot;/professores/cadastrar/&quot;&gt;Professores&lt;/a&gt;
-    &lt;/nav&gt;
-    &lt;main&gt;
-        
-        &lt;h2&gt;Bem-vindo ao Sistema Acadêmico&lt;/h2&gt;
-        &lt;p&gt;Selecione uma opção no menu de navegação.&lt;/p&gt;
-        
-    &lt;/main&gt;
-    &lt;footer&gt;
-        &lt;p&gt;IF Baiano - Sistema Acadêmico&lt;/p&gt;
-    &lt;/footer&gt;
-&lt;/body&gt;
-&lt;/html&gt;
-"></iframe></section><section id="s3"><h2>3. Configurar o settings.py</h2><pre><code>TEMPLATES = [
-    {
-        &#x27;BACKEND&#x27;: &#x27;django.template.backends.django.DjangoTemplates&#x27;,
-        &#x27;DIRS&#x27;: [BASE_DIR / &#x27;templates&#x27;],
-        &#x27;APP_DIRS&#x27;: True,
-        &#x27;OPTIONS&#x27;: {
-            &#x27;context_processors&#x27;: [
-                &#x27;django.template.context_processors.request&#x27;,
-                &#x27;django.contrib.auth.context_processors.auth&#x27;,
-                &#x27;django.contrib.messages.context_processors.messages&#x27;,
-            ],
-        },
-    },
-]</code></pre></section><section id="s4"><h2>4. Criar a página inicial</h2><p>templates/index.html</p><pre><code>{% extends &#x27;base.html&#x27; %}
-{% block titulo %}Página Inicial{% endblock %}
-{% block conteudo %}
-    &lt;h2&gt;Bem-vindo ao Sistema Acadêmico&lt;/h2&gt;
-    &lt;p&gt;Selecione uma opção no menu de navegação.&lt;/p&gt;
-{% endblock %}</code></pre></section><section id="s5"><h2>5. Criar a view da página inicial</h2><p>projeto/views.py</p><pre><code>from django.shortcuts import render
+    ├── professores/
+    └── matriculas/</code></pre></section><section id="s3"><h2>3. Model de matrículas</h2><p>Arquivo: <code>matriculas/models.py</code></p><pre><code>from django.db import models
+from alunos.models import Aluno
 
-def index(request):
-    return render(request, &#x27;index.html&#x27;)</code></pre><p>projeto/urls.py</p><pre><code>from django.contrib import admin
-from django.urls import path, include
+class Matricula(models.Model):
+    aluno = models.ForeignKey(
+        Aluno,
+        on_delete=models.CASCADE
+    )
+    numero = models.CharField(max_length=20, unique=True)
+    curso = models.CharField(max_length=100)
+    data_matricula = models.DateField(auto_now_add=True)
+    situacao = models.CharField(max_length=20)
+
+    def __str__(self):
+        return self.numero</code></pre><h3>Explicando a chave estrangeira</h3><pre><code>aluno = models.ForeignKey(Aluno, on_delete=models.CASCADE)</code></pre><table><tr><th>Elemento</th><th>Significado</th></tr><tr><td>aluno</td><td>Atributo de relacionamento</td></tr><tr><td>ForeignKey</td><td>Define uma chave estrangeira</td></tr><tr><td>Aluno</td><td>Classe referenciada</td></tr><tr><td>on_delete</td><td>Comportamento em caso de exclusão</td></tr><tr><td>CASCADE</td><td>Exclui as matrículas quando o aluno é excluído</td></tr><tr><td>aluno_id</td><td>Coluna criada automaticamente no banco de dados</td></tr></table></section><section id="s4"><h2>4. Diagrama entidade-relacionamento</h2><div class="children"><div><table><tr><th>ALUNO</th><th>Chave</th></tr><tr><td>id</td><td>PK</td></tr><tr><td>nome</td><td></td></tr><tr><td>email</td><td></td></tr></table></div><div style="align-self:center;flex:0;white-space:nowrap">1 ─── N</div><div><table><tr><th>MATRICULA</th><th>Chave</th></tr><tr><td>id</td><td>PK</td></tr><tr><td>aluno_id</td><td>FK</td></tr><tr><td>numero</td><td></td></tr><tr><td>curso</td><td></td></tr><tr><td>data_matricula</td><td></td></tr><tr><td>situacao</td><td></td></tr></table></div></div><p>Relacionamento de um para muitos (1:N): um aluno pode possuir várias matrículas, mas cada matrícula pertence a apenas um aluno.</p></section><section id="s5"><h2>5. Como os dados ficam no banco de dados</h2><h3>Tabela alunos_aluno</h3><table><tr><th>id (PK)</th><th>nome</th><th>email</th></tr><tr><td>1</td><td>João Silva</td><td>joao@email.com</td></tr><tr><td>2</td><td>Maria Souza</td><td>maria@email.com</td></tr><tr><td>3</td><td>Pedro Santos</td><td>pedro@email.com</td></tr></table><h3>Tabela matriculas_matricula</h3><table><tr><th>id (PK)</th><th>aluno_id (FK)</th><th>numero</th><th>curso</th></tr><tr><td>1</td><td>1</td><td>2026001</td><td>Informática</td></tr><tr><td>2</td><td>2</td><td>2026002</td><td>Administração</td></tr><tr><td>3</td><td>1</td><td>2026003</td><td>Redes de Computadores</td></tr><tr><td>4</td><td>3</td><td>2026004</td><td>Informática</td></tr></table><p>João Silva, cujo ID é 1, possui duas matrículas. As tabelas mostram dados fictícios e apenas os campos relevantes para o exemplo.</p></section><section id="s6"><h2>6. Registrar a aplicação</h2><p>Arquivo: <code>projeto/settings.py</code>. Acrescente a aplicação à lista existente, preservando as aplicações do Django.</p><pre><code>INSTALLED_APPS = [
+    # Aplicações do Django já existentes
+    &#x27;alunos&#x27;,
+    &#x27;professores&#x27;,
+    &#x27;matriculas&#x27;,
+]</code></pre><pre><code>python manage.py makemigrations
+python manage.py migrate</code></pre></section><section id="s7"><h2>7. Criar a view de cadastro de matrícula</h2><p>Arquivo: <code>matriculas/views.py</code></p><pre><code>from django.shortcuts import render, redirect
+from alunos.models import Aluno
+from .models import Matricula
+
+def cadastrar(request):
+    if request.method == &#x27;POST&#x27;:
+        Matricula.objects.create(
+            aluno_id=request.POST[&#x27;aluno_id&#x27;],
+            numero=request.POST[&#x27;numero&#x27;],
+            curso=request.POST[&#x27;curso&#x27;],
+            situacao=request.POST[&#x27;situacao&#x27;]
+        )
+        return redirect(&#x27;cadastrar_matricula&#x27;)
+
+    alunos = Aluno.objects.all()
+    return render(
+        request,
+        &#x27;matriculas/cadastrar.html&#x27;,
+        {&#x27;alunos&#x27;: alunos}
+    )</code></pre><p>Podemos atribuir diretamente o ID do aluno:</p><pre><code>aluno_id=request.POST[&#x27;aluno_id&#x27;]</code></pre><p>Exemplo didático: em produção, valide os dados enviados, a existência do aluno e a unicidade do número da matrícula.</p></section><section id="s8"><h2>8. Criar o template de cadastro</h2><p>Arquivo: <code>templates/matriculas/cadastrar.html</code></p><pre><code>{% extends &#x27;base.html&#x27; %}
+
+{% block titulo %}
+    Cadastro de Matrícula
+{% endblock %}
+
+{% block conteudo %}
+    &lt;h2&gt;Cadastrar Matrícula&lt;/h2&gt;
+    &lt;form method=&quot;POST&quot;&gt;
+        {% csrf_token %}
+        &lt;label&gt;Aluno:&lt;/label&gt;
+        &lt;select name=&quot;aluno_id&quot; required&gt;
+            &lt;option value=&quot;&quot;&gt;Selecione um aluno&lt;/option&gt;
+            {% for aluno in alunos %}
+                &lt;option value=&quot;{{ aluno.id }}&quot;&gt;
+                    {{ aluno.nome }}
+                &lt;/option&gt;
+            {% endfor %}
+        &lt;/select&gt;
+        &lt;br&gt;&lt;br&gt;
+        &lt;label&gt;Número da matrícula:&lt;/label&gt;
+        &lt;input type=&quot;text&quot; name=&quot;numero&quot; required&gt;
+        &lt;br&gt;&lt;br&gt;
+        &lt;label&gt;Curso:&lt;/label&gt;
+        &lt;input type=&quot;text&quot; name=&quot;curso&quot; required&gt;
+        &lt;br&gt;&lt;br&gt;
+        &lt;label&gt;Situação:&lt;/label&gt;
+        &lt;select name=&quot;situacao&quot;&gt;
+            &lt;option value=&quot;Ativa&quot;&gt;Ativa&lt;/option&gt;
+            &lt;option value=&quot;Trancada&quot;&gt;Trancada&lt;/option&gt;
+            &lt;option value=&quot;Cancelada&quot;&gt;Cancelada&lt;/option&gt;
+        &lt;/select&gt;
+        &lt;br&gt;&lt;br&gt;
+        &lt;button type=&quot;submit&quot;&gt;Matricular&lt;/button&gt;
+    &lt;/form&gt;
+{% endblock %}</code></pre><h3>Visualização do formulário</h3><div class="parent">Sistema Acadêmico — IF Baiano</div><form id="demo" style="padding:20px;background:#f4f4f4"><h3>Cadastrar Matrícula</h3><label>Aluno: <select name="aluno_id"><option value="1">João Silva</option><option value="2">Maria Souza</option><option value="3">Pedro Santos</option></select></label><br><br><label>Número: <input name="numero" value="2026005"></label><br><br><label>Curso: <input name="curso" value="Informática"></label><br><br><label>Situação: <select name="situacao"><option>Ativa</option><option>Trancada</option><option>Cancelada</option></select></label><br><br><button type="submit">Simular matrícula</button><p>Dados enviados:</p><output id="dados" style="white-space:pre-wrap;display:block"></output></form><p>Simulação didática: não grava dados no banco.</p></section><section id="s9"><h2>9. Configurar as URLs</h2><p>Arquivo: <code>matriculas/urls.py</code></p><pre><code>from django.urls import path
 from . import views
 
 urlpatterns = [
-    path(&#x27;admin/&#x27;, admin.site.urls),
-    path(&#x27;&#x27;, views.index, name=&#x27;index&#x27;),
-    path(&#x27;alunos/&#x27;, include(&#x27;alunos.urls&#x27;)),
-    path(&#x27;professores/&#x27;, include(&#x27;professores.urls&#x27;)),
-]</code></pre></section><section id="s6"><h2>6. Cadastro de alunos</h2><p>templates/alunos/cadastrar.html</p><pre><code>{% extends &#x27;base.html&#x27; %}
-{% block titulo %}Cadastro de Alunos{% endblock %}
-{% block conteudo %}
-&lt;h2&gt;Cadastrar Aluno&lt;/h2&gt;
-&lt;form method=&quot;POST&quot;&gt;
-    {% csrf_token %}
-    &lt;label&gt;Nome:&lt;/label&gt;
-    &lt;input type=&quot;text&quot; name=&quot;nome&quot; required&gt;&lt;br&gt;&lt;br&gt;
-    &lt;label&gt;Matrícula:&lt;/label&gt;
-    &lt;input type=&quot;text&quot; name=&quot;matricula&quot; required&gt;&lt;br&gt;&lt;br&gt;
-    &lt;label&gt;E-mail:&lt;/label&gt;
-    &lt;input type=&quot;email&quot; name=&quot;email&quot; required&gt;&lt;br&gt;&lt;br&gt;
-    &lt;button type=&quot;submit&quot;&gt;Cadastrar&lt;/button&gt;
-&lt;/form&gt;
-{% endblock %}</code></pre></section><section id="s7"><h2>7. Pesquisa de alunos</h2><p>templates/alunos/pesquisar.html</p><pre><code>{% extends &#x27;base.html&#x27; %}
-{% block titulo %}Pesquisar Alunos{% endblock %}
-{% block conteudo %}
-&lt;h2&gt;Pesquisar Alunos&lt;/h2&gt;
-&lt;form method=&quot;GET&quot;&gt;
-    &lt;input type=&quot;text&quot; name=&quot;nome&quot; placeholder=&quot;Digite o nome do aluno&quot;&gt;
-    &lt;button type=&quot;submit&quot;&gt;Pesquisar&lt;/button&gt;
-&lt;/form&gt;
-&lt;h3&gt;Resultado da pesquisa&lt;/h3&gt;
-&lt;table border=&quot;1&quot; cellpadding=&quot;10&quot;&gt;
-    &lt;tr&gt;&lt;th&gt;ID&lt;/th&gt;&lt;th&gt;Nome&lt;/th&gt;&lt;th&gt;Matrícula&lt;/th&gt;&lt;th&gt;E-mail&lt;/th&gt;&lt;/tr&gt;
-    {% for aluno in alunos %}
+    path(&#x27;cadastrar/&#x27;, views.cadastrar,
+         name=&#x27;cadastrar_matricula&#x27;),
+]</code></pre><p>No arquivo projeto/urls.py, acrescente à lista urlpatterns (com include importado):</p><pre><code>path(&#x27;matriculas/&#x27;, include(&#x27;matriculas.urls&#x27;)),</code></pre><p>No menu do arquivo base.html, acrescente:</p><pre><code>&lt;a href=&quot;/matriculas/cadastrar/&quot;&gt;Matrículas&lt;/a&gt;</code></pre></section><section id="s10"><h2>10. Consultar os dados do aluno através da matrícula</h2><p>Uma vantagem do ForeignKey é acessar os atributos da classe relacionada. Exemplo no shell do Django, considerando os registros fictícios anteriores:</p><pre><code>from matriculas.models import Matricula
+
+matricula = Matricula.objects.get(id=1)
+
+print(matricula.numero)
+print(matricula.aluno_id)
+print(matricula.aluno.nome)
+print(matricula.aluno.email)</code></pre><h3>Resultado esperado</h3><pre><code>2026001
+1
+João Silva
+joao@email.com</code></pre><p>Também podemos acessar os atributos no template HTML, quando a view fornece a variável matriculas:</p><pre><code>{% for matricula in matriculas %}
     &lt;tr&gt;
-        &lt;td&gt;{{ aluno.id }}&lt;/td&gt;
-        &lt;td&gt;{{ aluno.nome }}&lt;/td&gt;
-        &lt;td&gt;{{ aluno.matricula }}&lt;/td&gt;
-        &lt;td&gt;{{ aluno.email }}&lt;/td&gt;
+        &lt;td&gt;{{ matricula.numero }}&lt;/td&gt;
+        &lt;td&gt;{{ matricula.aluno.id }}&lt;/td&gt;
+        &lt;td&gt;{{ matricula.aluno.nome }}&lt;/td&gt;
+        &lt;td&gt;{{ matricula.aluno.email }}&lt;/td&gt;
+        &lt;td&gt;{{ matricula.curso }}&lt;/td&gt;
     &lt;/tr&gt;
-    {% empty %}
-    &lt;tr&gt;&lt;td colspan=&quot;4&quot;&gt;Nenhum aluno encontrado.&lt;/td&gt;&lt;/tr&gt;
-    {% endfor %}
-&lt;/table&gt;
-{% endblock %}</code></pre></section><section id="s8"><h2>8. Entendendo a herança de templates</h2><div class="parent">base.html — Cabeçalho, menu, CSS e rodapé<br><code>{% block conteudo %}</code></div><div class="arrow">↓</div><div class="children"><div>index.html</div><div>cadastrar.html</div><div>pesquisar.html</div></div><p>Os templates filhos herdam a estrutura do template principal.</p><table><tr><th>Comando</th><th>Finalidade</th></tr><tr><td><code>{% extends &#x27;base.html&#x27; %}</code></td><td>Herda o template principal.</td></tr><tr><td><code>{% block titulo %}</code></td><td>Define o título.</td></tr><tr><td><code>{% block conteudo %}</code></td><td>Define o conteúdo.</td></tr><tr><td><code>{% endblock %}</code></td><td>Finaliza um bloco.</td></tr><tr><td><code>{% csrf_token %}</code></td><td>Protege formulários POST contra CSRF.</td></tr><tr><td><code>{% for aluno in alunos %}</code></td><td>Percorre os registros.</td></tr><tr><td><code>{% empty %}</code></td><td>Trata uma lista vazia.</td></tr><tr><td><code>{{ aluno.nome }}</code></td><td>Exibe uma variável.</td></tr></table><p><strong>Principal vantagem:</strong> alterações no template principal são refletidas nas páginas filhas.</p></section><p>Os caminhos e campos são exemplos e devem corresponder às views, modelos e URLs do projeto Django. Esta página é um tutorial estático, não um sistema Django executável.</p></main><footer>IF Baiano — Material didático de Django</footer><script>document.querySelectorAll('pre').forEach(pre=>{const b=document.createElement('button');b.textContent='Copiar código';pre.before(b);b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(pre.innerText);b.textContent='Copiado!'}catch(e){b.textContent='Selecione e copie o código manualmente'}})});</script></body></html>
+{% endfor %}</code></pre></section></main><footer>IF Baiano — Material didático de Django</footer><script>document.querySelectorAll('pre').forEach(pre=>{const b=document.createElement('button');b.textContent='Copiar código';pre.before(b);b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(pre.innerText);b.textContent='Copiado!'}catch(e){b.textContent='Selecione e copie o código manualmente'}})});</script><script>const f=document.getElementById("demo");function show(){document.getElementById("dados").textContent=Array.from(new FormData(f),([k,v])=>k+" = "+v).join("\n");}f.addEventListener("input",show);f.addEventListener("submit",e=>{e.preventDefault();show()});show();</script></body></html>
